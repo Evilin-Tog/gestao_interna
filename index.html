@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão Financeira Completa | Portal Corporativo</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- DESIGN SYSTEM MODERNO --- */
+        :root {
+            --primary: #2563eb; --primary-dark: #1e40af;
+            --success: #16a34a; --success-dark: #15803d; /* Novo Verde para Aprovação */
+            --secondary: #64748b; --bg-body: #f8fafc; --bg-card: #ffffff;
+            --border: #e2e8f0; --text-main: #0f172a; --text-light: #64748b;
+            
+            /* Status Badges */
+            --st-analise-bg: #fff7ed; --st-analise-text: #c2410c;
+            --st-base-bg: #eff6ff;    --st-base-text: #1d4ed8;
+            --st-revisao-bg: #fef2f2; --st-revisao-text: #b91c1c;
+            --st-vencer-bg: #fefce8;  --st-vencer-text: #a16207;
+            --st-anexada-bg: #f0fdf4; --st-anexada-text: #15803d;
+            --st-final-bg: #f1f5f9;   --st-final-text: #475569;
+
+            --radius: 10px;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        }
+
+        * { box-sizing: border-box; outline: none; }
+        body { font-family: 'Inter', sans-serif; margin: 0; background-color: var(--bg-body); color: var(--text-main); font-size: 14px; }
+        .container { max-width: 1400px; margin: 40px auto; padding: 0 24px; }
+
+        /* HEADER & UTILS */
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+        h2 { font-size: 1.75rem; font-weight: 700; color: var(--text-main); margin: 0; }
+        
+        .btn { padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; border: none; transition: 0.2s; display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+        
+        .btn-primary { background: var(--primary); color: white; box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2); }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+        
+        /* Novo Botão de Aprovação em Massa */
+        .btn-success { background: var(--success); color: white; box-shadow: 0 2px 4px rgba(22, 163, 74, 0.2); }
+        .btn-success:hover { background: var(--success-dark); transform: translateY(-1px); }
+
+        .btn-outline { background: white; border: 1px solid var(--border); color: var(--text-main); }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); background: #f8fafc; }
+        .btn-ghost { background: transparent; color: var(--secondary); padding: 5px; }
+        .btn-ghost:hover { color: var(--primary); background: #f1f5f9; border-radius: 4px;}
+        .btn-excel { background: #dcfce7; color: #166534; font-size: 0.85rem; padding: 8px 14px; border: 1px solid #bbf7d0; }
+
+        .card { background: var(--bg-card); border-radius: var(--radius); border: 1px solid var(--border); padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow-sm); }
+
+        /* FILTROS */
+        .filters-wrapper { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; align-items: end; }
+        .filter-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--secondary); }
+        .filter-group input, .filter-group select { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; font-size: 0.95rem; background: #fff; transition: border 0.2s; }
+        .filter-group input:focus, .filter-group select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+
+        /* GRID / TABLE */
+        .table-container { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); background: white; box-shadow: var(--shadow-sm); }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f8fafc; padding: 16px 20px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: var(--secondary); }
+        td { padding: 16px 20px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        tr:hover { background-color: #f8fafc; }
+        .base-info div { font-weight: 600; } .base-info span { font-size: 0.85rem; color: var(--secondary); font-weight: 400; }
+
+        /* BADGES */
+        .badge { padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; display: inline-block; white-space: nowrap; }
+        .bdg-analise { background: var(--st-analise-bg); color: var(--st-analise-text); }
+        .bdg-base { background: var(--st-base-bg); color: var(--st-base-text); }
+        .bdg-revisao { background: var(--st-revisao-bg); color: var(--st-revisao-text); }
+        .bdg-vencer { background: var(--st-vencer-bg); color: var(--st-vencer-text); }
+        .bdg-anexada { background: var(--st-anexada-bg); color: var(--st-anexada-text); }
+        .bdg-final { background: var(--st-final-bg); color: var(--st-final-text); }
+
+        /* TABS SYSTEM */
+        .tabs-nav { display: flex; gap: 20px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+        .tab-btn {
+            background: none; border: none; padding: 12px 5px; font-size: 1rem; color: var(--secondary); 
+            font-weight: 500; cursor: pointer; position: relative; transition: 0.2s;
+        }
+        .tab-btn:hover { color: var(--primary); }
+        .tab-btn.active { color: var(--primary); font-weight: 600; }
+        .tab-btn.active::after {
+            content: ''; position: absolute; bottom: -1px; left: 0; width: 100%; height: 3px; background: var(--primary); border-radius: 3px 3px 0 0;
+        }
+
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* DETALHES LAYOUT */
+        .layout-grid { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 24px; }
+        @media (max-width: 1100px) { .layout-grid { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 800px) { .layout-grid { grid-template-columns: 1fr; } }
+
+        .section-header { 
+            margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid var(--primary);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .section-header h4 { margin: 0; color: var(--primary); font-size: 1rem; font-weight: 700; text-transform: uppercase; }
+        .row-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; }
+        
+        /* INPUTS */
+        .inp-locked { 
+            width: 100px; padding: 6px 10px; border: 1px solid #e2e8f0; background-color: #f1f5f9; 
+            border-radius: 6px; text-align: right; font-weight: 600; color: #64748b; cursor: not-allowed; transition: all 0.3s ease;
+        }
+        .inp-edit { width: 100px; padding: 6px 10px; border: 1px solid #bae6fd; background-color: #f0f9ff; border-radius: 6px; text-align: right; font-weight: 600; color: #0369a1; }
+        .inp-edit:focus { background-color: white; border-color: var(--primary); }
+        .inp-read { width: 110px; border: none; background: transparent; text-align: right; font-weight: 700; color: var(--text-main); cursor: default; }
+
+        /* FECHAMENTO CARD */
+        .closing-card { background: #f8fafc; border: 1px solid var(--border); padding: 15px; border-radius: 8px; margin-top: 15px; }
+        .adj-row { display: flex; gap: 10px; margin-bottom: 10px; }
+        .adj-row select { flex: 2; padding: 8px; border-radius: 6px; border: 1px solid var(--border); }
+        .adj-row input { flex: 1; padding: 8px; border-radius: 6px; border: 1px solid var(--border); text-align: right; }
+        
+        .final-price { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; padding-top: 15px; border-top: 2px solid #e2e8f0; font-size: 1.4rem; font-weight: 800; color: var(--primary-dark); }
+        .teto-alert { margin-top: 15px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px; border-radius: 6px; font-size: 0.85rem; display: none; align-items: center; gap: 10px; font-weight: 600;}
+
+        /* CHAT STYLES COM VALIDADORES */
+        .chat-container { height: 450px; overflow-y: auto; padding: 15px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; gap: 15px; }
+        .chat-msg { display: flex; flex-direction: column; max-width: 75%; }
+        .chat-msg.internal { align-self: flex-end; align-items: flex-end; }
+        .chat-msg.base { align-self: flex-start; align-items: flex-start; }
+        
+        .msg-bubble { padding: 12px 16px; border-radius: 12px; font-size: 0.95rem; line-height: 1.4; position: relative; }
+        .chat-msg.internal .msg-bubble { background-color: #e0f2fe; color: #0c4a6e; border-bottom-right-radius: 2px; }
+        .chat-msg.base .msg-bubble { background-color: #ffffff; border: 1px solid #e2e8f0; color: #334155; border-bottom-left-radius: 2px; }
+        
+        .msg-meta { font-size: 0.75rem; color: #94a3b8; margin-top: 4px; display: flex; align-items: center; gap: 5px; }
+        .chat-input-area { margin-top: 20px; display: flex; gap: 15px; align-items: flex-start; background: #fff; padding: 15px; border: 1px solid var(--border); border-radius: 8px; }
+        .chat-input-area textarea { flex: 1; padding: 10px; border: 1px solid var(--border); border-radius: 6px; resize: none; font-family: inherit; }
+
+        /* Estilos dos Validadores (Checks) */
+        .check-status { font-family: monospace; font-size: 0.85rem; letter-spacing: -2px; margin-left: 4px; }
+        .check-sent { color: #94a3b8; } /* Cinza = Enviado */
+        .check-read { color: #2563eb; } /* Azul = Lido */
+
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+
+        /* BARRA DE HISTÓRICO */
+        .history-bar {
+            background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: var(--radius);
+            padding: 16px 24px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between;
+        }
+        .hist-title { display: flex; flex-direction: column; gap: 4px; border-right: 1px solid #e2e8f0; padding-right: 24px; margin-right: 24px; min-width: 180px; }
+        .hist-badge { background: #ede9fe; color: #5b21b6; font-size: 0.7rem; font-weight: 700; padding: 4px 8px; border-radius: 4px; width: fit-content; text-transform: uppercase; }
+        .hist-data-grid { display: flex; gap: 40px; flex: 1; }
+        .hist-item { display: flex; flex-direction: column; }
+        .hist-item span { font-size: 0.75rem; color: var(--secondary); margin-bottom: 4px; font-weight: 500; text-transform: uppercase; }
+        .hist-item strong { font-size: 1.05rem; color: var(--text-main); font-weight: 700; }
+
+        @media (max-width: 900px) {
+            .history-bar { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .hist-title { border-right: none; margin-bottom: 0; border-bottom: 1px solid #e2e8f0; width: 100%; padding-bottom: 15px; padding-right: 0; margin-right: 0; }
+            .hist-data-grid { width: 100%; justify-content: space-between; gap: 15px; flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div id="view-grid" class="view-section active">
+        <header>
+            <h2> Painel de Faturamento</h2>
+            <div style="display:flex; gap:10px;">
+                <button class="btn btn-success" onclick="massApprove()">
+                    ✓ Aprovar e Enviar Selecionados
+                </button>
+                <button class="btn btn-outline">Exportar Planilha Geral</button>
+            </div>
+        </header>
+
+        <div class="card">
+            <div class="filters-wrapper">
+                <div class="filter-group">
+                    <label>Período de Competência</label>
+                    <input type="month" value="2026-02">
+                </div>
+                <div class="filter-group">
+                    <label>Base Operacional</label>
+                    <select>
+                        <option value="">Todas as Bases</option>
+                        <option value="BSB">Brasília - FLX</option>
+                        <option value="GYN">Goiânia - Wigg</option>
+                        <option value="MS">Dourados - JR</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Status Fatura</label>
+                    <select>
+                        <option value="">Todos</option>
+                        <option value="analise">Em Análise</option>
+                        <option value="revisao">Revisão Solicitada</option>
+                        <option value="final">Finalizado</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" style="height: 42px; justify-content: center;">Filtrar Resultados</button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table id="mainTable">
+                <thead>
+                    <tr>
+                        <th width="40"><input type="checkbox" onclick="toggleAll(this)"></th>
+                        <th>ID Fat.</th>
+                        <th>Base / Parceiro</th>
+                        <th>Vencimento</th>
+                        <th>Valor Prévio</th>
+                        <th>Status</th>
+                        <th align="right">Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><input type="checkbox" class="row-check"></td>
+                        <td><strong>#890</strong></td>
+                        <td class="base-info"><div>FLX LOGISTICA</div><span>Brasília / DF</span></td>
+                        <td>10/03/2026</td>
+                        <td>R$ 6.500,00</td>
+                        <td><span class="badge bdg-analise">Aguarda Análise Interna</span></td>
+                        <td align="right"><button class="btn-ghost" onclick="goToDetails('FLX LOGISTICA', '5173015', 'analise')">Abrir ➔</button></td>
+                    </tr>
+                    <tr>
+                        <td><input type="checkbox" class="row-check"></td>
+                        <td><strong>#892</strong></td>
+                        <td class="base-info"><div>JR SOLUCOES</div><span>Dourados / MS</span></td>
+                        <td>10/03/2026</td>
+                        <td>R$ 3.890,00</td>
+                        <td><span class="badge bdg-revisao">Revisão Solicitada</span></td>
+                        <td align="right"><button class="btn-ghost" onclick="goToDetails('JR SOLUCOES', '4564248', 'revisao')">Abrir ➔</button></td>
+                    </tr>
+                    <tr>
+                        <td><input type="checkbox" class="row-check"></td>
+                        <td><strong>#891</strong></td>
+                        <td class="base-info"><div>WIGG PROMOÇÕES</div><span>Ap. Goiânia / GO</span></td>
+                        <td>10/03/2026</td>
+                        <td>R$ 2.450,00</td>
+                        <td><span class="badge bdg-base">Aguardando Base</span></td>
+                        <td align="right"><button class="btn-ghost" onclick="goToDetails('WIGG PROMOÇÕES', '4313757', 'base')">Abrir ➔</button></td>
+                    </tr>
+                    <tr>
+                        <td><input type="checkbox" class="row-check"></td>
+                        <td><strong>#885</strong></td>
+                        <td class="base-info"><div>OLIVEIRA ALMEIDA</div><span>Rio Verde / GO</span></td>
+                        <td>05/03/2026</td>
+                        <td>R$ 6.100,00</td>
+                        <td><span class="badge bdg-vencer">Próximo de Vencer</span></td>
+                        <td align="right"><button class="btn-ghost" onclick="goToDetails('OLIVEIRA ALMEIDA', '4946689', 'vencer')">Abrir ➔</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="view-details" class="view-section">
+        <header>
+            <div>
+                <h2 id="det-title">BASE SELECIONADA</h2>
+                <div style="color:var(--secondary); margin-top:5px;">
+                    Faturamento FEV/2026 | ID: #892 | <span id="det-status" style="font-weight:600">Status Atual</span>
+                </div>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <button class="btn btn-outline" onclick="goBack()">Voltar</button>
+                <button class="btn btn-primary" onclick="alert('Dados salvos!')"> Salvar Alterações</button>
+            </div>
+        </header>
+
+        <div class="tabs-nav">
+            <button class="tab-btn active" onclick="switchTab('tab-calc')"> Apuração & Fechamento</button>
+            <button class="tab-btn" onclick="switchTab('tab-chat')"> Histórico & Divergências</button>
+        </div>
+
+        <div id="tab-calc" class="tab-content active">
+            
+            <div style="margin-bottom: 24px; display:flex; gap:12px;">
+                <button class="btn btn-excel"> Rel. Recebimento</button>
+                <button class="btn btn-excel"> Rel. Armazenagem</button>
+                <button class="btn btn-excel"> Rel. Expedição</button>
+            </div>
+
+            <div class="history-bar">
+                <div class="hist-title">
+                    <div class="hist-badge">Competência Anterior</div>
+                    <div style="font-size: 0.85rem; color:var(--text-light)">JANEIRO / 2026</div>
+                </div>
+                
+                <div class="hist-data-grid">
+                    <div class="hist-item">
+                        <span>Faturamento</span>
+                        <strong>R$ 5.240,00</strong>
+                    </div>
+                    <div class="hist-item">
+                        <span>Pallets Arm.</span>
+                        <strong>15 un.</strong>
+                    </div>
+                    <div class="hist-item">
+                        <span>M³ Recebido</span>
+                        <strong>12.5 m³</strong>
+                    </div>
+                    <div class="hist-item">
+                        <span>M³ Expedido</span>
+                        <strong>8.2 m³</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="layout-grid">
+                <div class="card">
+                    <div class="section-header">
+                        <h4>1. Métricas (Sistema)</h4>
+                        <button class="btn btn-outline" style="font-size: 0.8rem; padding: 6px 12px;" onclick="simularRecalculoNaRaiz(this)">
+                            ↻ Recalcular Valores
+                        </button>
+                    </div>
+                    
+                    <div class="row-item"><label>Vlr Estoque (Total)</label><input type="number" id="qtd_estoque" class="inp-locked" value="120000.00" readonly></div>
+                    <div class="row-item"><label>M³ Recebidos</label><input type="number" id="qtd_m3_rec" class="inp-locked" value="9.38" readonly></div>
+                    <div class="row-item"><label>M³ Armazenados</label><input type="number" id="qtd_m3_arm" class="inp-locked" value="21.22" readonly></div>
+                    <div class="row-item"><label>M³ Expedidos</label><input type="number" id="qtd_m3_exp" class="inp-locked" value="3.85" readonly></div>
+                    <div class="row-item"><label>Qtd Pallets</label><input type="number" id="qtd_pal" class="inp-locked" value="19" readonly></div>
+                    <div class="row-item"><label>Qtd Pedidos</label><input type="number" id="qtd_ped" class="inp-locked" value="10" readonly></div>
+                    <div class="row-item"><label>Qtd Cancelados</label><input type="number" id="qtd_canc" class="inp-locked" value="5" readonly></div>
+                    <div class="row-item"><label>Qtd NF Emitida</label><input type="number" id="qtd_nfs" class="inp-locked" value="18" readonly></div>
+                    <div class="row-item"><label>Qtd SKU Expedido</label><input type="number" id="qtd_skus" class="inp-locked" value="167" readonly></div>
+                </div>
+
+                <div class="card">
+                    <div class="section-header"><h4>2. Apuração (R$)</h4></div>
+                    <div class="row-item"><label>Franquia Fixa</label><input id="res_franquia" class="inp-read" readonly></div>
+                    <div class="row-item"><label>Seguro (Ad Valorem)</label><input id="res_seguro" class="inp-read" readonly></div>
+                    <div class="row-item"><label>Vlr Recebimento</label><input id="res_m3_rec" class="inp-read" readonly></div>
+                    <div class="row-item"><label>Vlr Armazenagem</label><input id="res_m3_arm" class="inp-read" readonly></div>
+                    <div class="row-item"><label>Vlr Expedição</label><input id="res_m3_exp" class="inp-read" readonly></div>
+                    <div class="row-item"><label>Vlr Pallets</label><input id="res_pal" class="inp-read" readonly></div>
+                    <div class="row-item"><label>Vlr Pedidos</label><input id="res_ped" class="inp-read" readonly></div>
+                    <div class="row-item"><label>Vlr Cancelados</label><input id="res_canc" class="inp-read" readonly></div>
+                    <div class="row-item"><label>Vlr NFs</label><input id="res_nfs" class="inp-read" readonly></div>
+                    <div class="row-item"><label>Vlr SKUs</label><input id="res_skus" class="inp-read" readonly></div>
+                    
+                    <div class="row-item" style="margin-top:10px; border-top:2px dashed #e2e8f0; padding-top:10px;">
+                        <label style="color:var(--text-main); font-weight:700">Impostos (12.5%)</label>
+                        <input id="res_impostos" class="inp-read" style="color:var(--text-light)" readonly>
+                    </div>
+                </div>
+
+                <div class="card" style="border-top: 4px solid var(--primary);">
+                    <div class="section-header"><h4>3. Fechamento</h4></div>
+                    <div class="closing-card">
+                        <label style="font-weight:600; font-size:0.85rem; color:var(--secondary); display:block; margin-bottom:5px;">Acréscimo (+)</label>
+                        <div class="adj-row">
+                            <select><option>Qtd Pallet Extra</option><option>Manuseio Kits</option></select>
+                            <input type="number" id="val_add" value="0" placeholder="0.00" oninput="recalc()">
+                        </div>
+
+                        <label style="font-weight:600; font-size:0.85rem; color:var(--secondary); display:block; margin-bottom:5px;">Decréscimo (-)</label>
+                        <div class="adj-row">
+                            <select><option>Material ñ recebido</option><option>Ajuste Comercial</option></select>
+                            <input type="number" id="val_dec" value="0" placeholder="0.00" oninput="recalc()">
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 20px;">
+                        <div class="row-item" style="border:none; padding:2px 0;"><span>Subtotal Serviços</span><strong id="lbl_subtotal">R$ 0,00</strong></div>
+                        <div class="row-item" style="border:none; padding:2px 0;"><span>Total Ajustes</span><strong id="lbl_ajustes">R$ 0,00</strong></div>
+                        <div class="row-item" style="border:none; padding:2px 0; color:var(--secondary)"><span>Teto Contratual</span><strong id="lbl_teto_info">R$ 15.000,00</strong></div>
+                        
+                        <div class="final-price">
+                            <span>A FATURAR</span>
+                            <span id="lbl_final">R$ 0,00</span>
+                        </div>
+                        <div id="alert_teto" class="teto-alert"> Valor ajustado ao Teto Contratual</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-chat" class="tab-content">
+            <div class="card" style="height: 100%;">
+                <div class="chat-container" id="chat-box">
+                    
+                    <div style="text-align: center; color:#cbd5e1; font-size:0.8rem; margin-bottom:20px;">--- Início do Ciclo FEV/2026 ---</div>
+
+                    <div class="chat-msg base" style="align-self:center; align-items:center;">
+                        <div class="msg-bubble" style="background:#f1f5f9; color:#64748b; font-size:0.8rem;">
+                            Faturamento Gerado Automaticamente em 01/03/2026
+                        </div>
+                    </div>
+
+                    <div class="chat-msg internal">
+                        <div class="msg-bubble">
+                            Prévia calculada em R$ 6.500,00 (Teto atingido).<br>Relatórios anexados.<br>Enviado para validação da base.
+                        </div>
+                        <div class="msg-meta">
+                            Ana Financeiro • 02/03/2026 09:00
+                            <span class="check-status check-read" title="Lido pelo parceiro">✓✓</span>
+                        </div>
+                    </div>
+
+                    <div class="chat-msg base" id="msg-divergencia">
+                        <div class="msg-bubble" style="border-left:4px solid #b91c1c;">
+                            <strong> Solicitação de Revisão</strong><br><br>
+                            Olá, não concordamos com a quantidade de Pallets.<br>
+                            O sistema contou 19, mas devolvemos 5 pallets quebrados dia 15.<br>
+                            Favor ajustar para 14 pallets.
+                        </div>
+                        <div class="msg-meta">Gerente da Base • 02/03/2026 14:30</div>
+                    </div>
+
+                    <div class="chat-msg internal">
+                        <div class="msg-bubble">
+                            Entendido. Vou solicitar a recontagem no WMS e retorno em breve.
+                        </div>
+                        <div class="msg-meta">
+                            Ana Financeiro • 02/03/2026 14:45
+                            <span class="check-status check-sent" title="Enviado ao parceiro">✓</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="chat-input-area">
+                    <textarea rows="3" placeholder="Digite uma observação ou resposta para a base..."></textarea>
+                    <div style="display:flex; flex-direction:column; gap:10px; min-width:160px;">
+                        <select style="padding:10px; border-radius:6px; border:1px solid #e2e8f0; font-size:0.9rem;">
+                            <option>Manter Revisão</option>
+                            <option>Devolver p/ Base</option>
+                            <option>Aprovar Faturamento</option>
+                        </select>
+                        <button class="btn btn-primary" style="justify-content:center;">Enviar Resposta</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    /* --- LÓGICA DO NOVO BOTÃO DE MASSA --- */
+    function toggleAll(source) {
+        checkboxes = document.querySelectorAll('.row-check');
+        for(var i=0, n=checkboxes.length;i<n;i++) {
+            checkboxes[i].checked = source.checked;
+        }
+    }
+
+    function massApprove() {
+        // Conta quantos estão marcados
+        const checkboxes = document.querySelectorAll('.row-check:checked');
+        const count = checkboxes.length;
+
+        if (count === 0) {
+            alert("Por favor, selecione pelo menos uma fatura na lista para aprovar.");
+            return;
+        }
+
+        const confirmacao = confirm(`Confirma a APROVAÇÃO e ENVIO de ${count} faturas selecionadas? \n\nEssa ação notificará os parceiros.`);
+        
+        if (confirmacao) {
+            // Aqui entraria a chamada ao backend
+            alert(`Sucesso! ${count} faturas foram aprovadas e enviadas para pagamento.`);
+            
+            // Limpa seleção visualmente (opcional)
+            document.querySelectorAll('.row-check').forEach(ck => ck.checked = false);
+            document.querySelector('thead input[type="checkbox"]').checked = false;
+        }
+    }
+
+    /* --- PARÂMETROS E CÁLCULO (EXISTENTE) --- */
+    const paramsBase = {
+        franquia: 2000.00,
+        perc_seguro: 0.0087, 
+        preco_m3_rec: 37.03,
+        preco_m3_arm: 215.56,
+        preco_m3_exp: 144.18,
+        preco_pallet: 10.00,
+        preco_pedido: 15.00,
+        preco_canc: 10.00,
+        preco_nf: 2.00,
+        preco_sku: 0.50,
+        imposto_perc: 0.125,
+        valor_teto: 15000.00
+    };
+
+    /* NAVEGAÇÃO */
+    function goToDetails(nome, cod, status) {
+        document.getElementById('view-grid').classList.remove('active');
+        document.getElementById('view-details').classList.add('active');
+        
+        document.getElementById('det-title').innerText = nome;
+        document.getElementById('det-status').innerText = status.toUpperCase();
+        
+        const msgDiv = document.getElementById('msg-divergencia');
+        if(status === 'revisao') msgDiv.style.display = 'flex'; else msgDiv.style.display = 'none';
+
+        recalc();
+        switchTab('tab-calc');
+    }
+
+    function goBack() {
+        document.getElementById('view-details').classList.remove('active');
+        document.getElementById('view-grid').classList.add('active');
+    }
+
+    /* SISTEMA DE ABAS */
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        
+        document.getElementById(tabId).classList.add('active');
+        
+        const buttons = document.querySelectorAll('.tab-btn');
+        if(tabId === 'tab-calc') buttons[0].classList.add('active');
+        if(tabId === 'tab-chat') buttons[1].classList.add('active');
+    }
+
+    /* SIMULAÇÃO DO RECALCULO NA RAIZ */
+    function simularRecalculoNaRaiz(btn) {
+        const originalText = btn.innerText;
+        btn.innerText = "Consultando WMS...";
+        btn.disabled = true;
+        btn.style.opacity = "0.7";
+
+        setTimeout(() => {
+            const currentPallets = document.getElementById('qtd_pal').value;
+            let newVal = currentPallets == "19" ? "14" : "19"; 
+            
+            document.getElementById('qtd_pal').value = newVal;
+            
+            const inputPal = document.getElementById('qtd_pal');
+            inputPal.style.backgroundColor = "#dcfce7"; 
+            inputPal.style.borderColor = "#86efac";
+            
+            setTimeout(() => { 
+                inputPal.style.backgroundColor = "#f1f5f9"; 
+                inputPal.style.borderColor = "#e2e8f0";
+            }, 2000);
+
+            recalc(); 
+            
+            btn.innerText = originalText;
+            btn.disabled = false;
+            btn.style.opacity = "1";
+            
+            alert(`Processamento concluído!\nValores atualizados conforme sistema de origem.`);
+        }, 1200);
+    }
+
+    /* CÁLCULO FINANCEIRO */
+    function recalc() {
+        const getVal = (id) => parseFloat(document.getElementById(id).value) || 0;
+        
+        const q_estoque = getVal('qtd_estoque');
+        const q_m3_rec = getVal('qtd_m3_rec');
+        const q_m3_arm = getVal('qtd_m3_arm');
+        const q_m3_exp = getVal('qtd_m3_exp');
+        const q_pal = getVal('qtd_pal');
+        const q_ped = getVal('qtd_ped');
+        const q_canc = getVal('qtd_canc');
+        const q_nfs = getVal('qtd_nfs');
+        const q_skus = getVal('qtd_skus');
+        const v_add = getVal('val_add');
+        const v_dec = getVal('val_dec');
+
+        const v_franquia = paramsBase.franquia;
+        const v_seguro = q_estoque * paramsBase.perc_seguro;
+        const v_m3_rec = q_m3_rec * paramsBase.preco_m3_rec;
+        const v_m3_arm = q_m3_arm * paramsBase.preco_m3_arm;
+        const v_m3_exp = q_m3_exp * paramsBase.preco_m3_exp;
+        const v_pal = q_pal * paramsBase.preco_pallet;
+        const v_ped = q_ped * paramsBase.preco_pedido;
+        const v_canc = q_canc * paramsBase.preco_canc;
+        const v_nfs = q_nfs * paramsBase.preco_nf;
+        const v_skus = q_skus * paramsBase.preco_sku;
+
+        const fmt = (v) => v.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+        const setVis = (id, v) => document.getElementById(id).value = fmt(v);
+
+        setVis('res_franquia', v_franquia);
+        setVis('res_seguro', v_seguro);
+        setVis('res_m3_rec', v_m3_rec);
+        setVis('res_m3_arm', v_m3_arm);
+        setVis('res_m3_exp', v_m3_exp);
+        setVis('res_pal', v_pal);
+        setVis('res_ped', v_ped);
+        setVis('res_canc', v_canc);
+        setVis('res_nfs', v_nfs);
+        setVis('res_skus', v_skus);
+
+        let subtotal = v_franquia + v_m3_rec + v_m3_arm + v_m3_exp + v_pal + v_ped + v_canc + v_nfs + v_skus;
+        let totalOp = subtotal + v_seguro;
+        let impostos = totalOp * paramsBase.imposto_perc;
+        
+        setVis('res_impostos', impostos);
+        
+        let totalPrevia = totalOp + impostos + v_add - v_dec;
+        let final = totalPrevia;
+
+        if(totalPrevia > paramsBase.valor_teto) {
+            final = paramsBase.valor_teto;
+            document.getElementById('alert_teto').style.display = 'flex';
+        } else {
+            document.getElementById('alert_teto').style.display = 'none';
+        }
+
+        document.getElementById('lbl_subtotal').innerText = fmt(totalOp + impostos);
+        document.getElementById('lbl_ajustes').innerText = fmt(v_add - v_dec);
+        document.getElementById('lbl_teto_info').innerText = fmt(paramsBase.valor_teto);
+        document.getElementById('lbl_final').innerText = fmt(final);
+    }
+</script>
+
+</body>
+</html>
